@@ -144,7 +144,7 @@
       <!-- Desktop nav -->
       <div class="hidden items-center gap-4 md:flex">
         <nav class="topnav">
-          {#each sections as section}
+          {#each sections as section (section.href)}
             <a href={section.href} class="focus-ring" aria-current={sectionCurrent(section.href)}>
               {section.name}
             </a>
@@ -200,7 +200,7 @@
     tabindex="-1"
   >
     <div class="flex flex-col p-4">
-      {#each sections as section}
+      {#each sections as section (section.href)}
         <a href={section.href} onclick={closeMobileMenu} aria-current={sectionCurrent(section.href)} class="mobile-link focus-ring">
           {section.name}
         </a>

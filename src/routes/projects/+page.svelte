@@ -12,7 +12,7 @@
 
 <Shell title="Projects">
   <div class="card-grid">
-    {#each projects as project}
+    {#each projects as project, i (i)}
       <ProjectCard {project} />
     {/each}
   </div>

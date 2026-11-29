@@ -12,7 +12,9 @@
 </script>
 
 <ul>
-  {#each items as item}
+  <!-- Keyed by position: no field of an item is unique by construction. -->
+  <!-- svelte-vitals-disable-next-line correctness/each-index-key -->
+  {#each items as item, i (i)}
     <li>
       <span class="title">{item.title}</span>
       <span>{item.content}</span>

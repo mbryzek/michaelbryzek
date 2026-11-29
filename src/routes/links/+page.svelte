@@ -9,7 +9,7 @@
 
 <Shell title="Links">
   <div class="card-grid">
-    {#each links as link}
+    {#each links as link, i (i)}
       <LinkCard {link} />
     {/each}
   </div>

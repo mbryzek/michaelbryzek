@@ -9,7 +9,7 @@
 
 <Shell title="Blog">
   <div class="post-list">
-    {#each blogPosts as post}
+    {#each blogPosts as post (post.slug)}
       <a class="post focus-ring" href={urls.blogPost(post.slug)}>
         <span class="date">{post.date}</span>
         <p class="post-title">{post.title}</p>

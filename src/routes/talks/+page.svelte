@@ -12,7 +12,7 @@
 
 <Shell title="Talks">
   <div class="card-grid">
-    {#each talks as talk}
+    {#each talks as talk, i (i)}
       <TalkCard {talk} />
     {/each}
   </div>
