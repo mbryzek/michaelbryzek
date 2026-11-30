@@ -30,7 +30,7 @@ function literal(selector: string): string {
  *
  * FIRST block, and `[^}]*` for the body, so a selector written twice resolves to
  * whichever copy comes first and a nested block ends the match early.
- * `.mobile-menu` in `Shell.svelte` is already both — a base rule and a
+ * `.mobile-menu` in `Shell.astro` is already both — a base rule and a
  * `@media (max-width: 640px)` override — so a caller after a declaration only
  * the override carries reads nothing rather than reading the override. Assert on
  * what came back, the way `zIndexOf` in `Shell.test.ts` does; do not assume the
@@ -49,14 +49,14 @@ export function ruleBlockBody(css: string, selector: string): string {
 }
 
 /**
- * The contents of a `.svelte` file's `<style>` block.
+ * The contents of an `.astro` file's `<style>` block.
  *
- * Svelte scopes those rules at compile time and vitest applies none of them, so
- * a suite that cares which attribute state a rule keys off has to read the
- * source rather than the DOM.
+ * Astro scopes those rules at compile time and a rendered component carries
+ * none of them, so a suite that cares which attribute state a rule keys off has
+ * to read the source rather than the DOM.
  */
-export function styleBlock(svelteSource: string): string {
-  const body = captures(svelteSource, /<style[^>]*>([\s\S]*)<\/style>/g)[0];
+export function styleBlock(componentSource: string): string {
+  const body = captures(componentSource, /<style[^>]*>([\s\S]*)<\/style>/g)[0];
   if (body === undefined) {
     throw new Error('no <style> block in this source');
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blogPosts } from '#lib/data/blog.ts';
-import { postComponents } from './index';
+import { postComponents } from './index.ts';
 
 /**
  * `Record<BlogSlug, Component<PostProps>>` already makes a missing post a

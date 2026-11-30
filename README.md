@@ -1,136 +1,88 @@
-# michaelbryzek.svelte
+# michaelbryzek
 
-Personal website for Michael Bryzek, built with SvelteKit and Tailwind CSS.
+Personal website for Michael Bryzek, served at https://bryzek.com.
 
-## Tech Stack
-
-- **Framework**: SvelteKit 3.x with TypeScript and Svelte 5 runes
-- **Styling**: Tailwind CSS 4.x
-- **Deployment**: Static site generation with @sveltejs/adapter-static
-- **Type Safety**: Strict TypeScript configuration
-- **Build**: Vite 8.x with the @tailwindcss/vite plugin
+Astro with static output to `build/`, styled with Tailwind CSS 4 through `@tailwindcss/vite`, and
+deployed to Cloudflare Pages by the fleet's release, which uploads `build/` as it stands. The site
+ships no framework JavaScript: its only scripts are the inline theme scripts in
+`src/layouts/Base.astro` and the mobile menu's in `src/lib/components/Shell.astro`.
 
 ## Project Structure
 
 ```
 src/
+├── layouts/
+│   └── Base.astro                    # The document: head, no-flash theme script, theme toggle script
 ├── lib/
 │   ├── components/
-│   │   ├── Shell.svelte              # Main layout with navigation and footer
-│   │   ├── Seo.svelte                # Title, description, canonical and Open Graph tags
-│   │   ├── NoindexHead.svelte        # Head for the error page: title and robots noindex
+│   │   ├── Shell.astro               # Top bar, mobile menu, main column and footer
+│   │   ├── Seo.astro                 # Title, description, canonical and Open Graph tags
+│   │   ├── NoindexHead.astro         # Head for the 404 page: title and robots noindex
+│   │   ├── ThemeToggle.astro         # Light/dark switch (the icon is picked by CSS)
 │   │   ├── icons/                    # SVG icon components
-│   │   ├── cards/                    # ProjectCard, TalkCard, LinkCard
+│   │   ├── cards/                    # ProjectCard, TalkCard, LinkCard on one Card shell
 │   │   ├── ui/                       # Link: every anchor, external ones open in a new tab
-│   │   ├── blog/                     # Blog styling components
-│   │   └── ThemeToggle.svelte        # Light/dark theme switch
-│   ├── data/
-│   │   ├── projects.ts               # 8 projects
-│   │   ├── talks.ts                  # 4 talks
-│   │   ├── links.ts                  # 2 links
-│   │   └── blog.ts                   # Blog metadata
-│   ├── posts/
-│   │   ├── MotivationBehindTrueAcumen.svelte
-│   │   └── ManagingStateInElmSinglePageApps.svelte
-│   ├── site.ts                       # Site name, origin and document title
+│   │   └── blog/                     # Blog styling components
+│   ├── data/                         # Projects, talks, links and blog metadata
+│   ├── posts/                        # One .astro file per blog post, and the slug-to-post map
+│   ├── testing/                      # Test-only helpers (render, source reads, regexes)
+│   ├── site.ts                       # Site name, origin, route path and document title
 │   ├── types.ts                      # TypeScript interfaces
 │   └── urls.ts                       # URL constants
-├── routes/
-│   ├── +layout.svelte                # Root layout
-│   ├── +layout.ts                    # Prerender configuration
-│   ├── +page.svelte                  # Home/About page
-│   ├── +error.svelte                 # 404 page
-│   ├── _internal_/version/+server.ts  # Build version endpoint
-│   ├── sitemap.xml/+server.ts        # Sitemap generated from the route and post data
-│   ├── projects/+page.svelte
-│   ├── talks/+page.svelte
-│   ├── links/+page.svelte
+├── pages/
+│   ├── index.astro                   # Home/About page
+│   ├── 404.astro                     # build/404.html, served for every unknown path
+│   ├── [internal]/version.ts         # /_internal_/version, the release stamp
+│   ├── sitemap.xml.ts                # Sitemap generated from the route and post data
+│   ├── projects.astro
+│   ├── talks.astro
+│   ├── links.astro
 │   └── blog/
-│       ├── +page.svelte              # Blog index
-│       └── [slug]/
-│           ├── +page.svelte          # Blog post viewer
-│           └── +page.ts              # Dynamic route loader
-└── app.css                           # Global Tailwind styles
+│       ├── index.astro               # Blog index
+│       └── [slug].astro              # One page per entry in blogPosts
+└── app.css                           # Tokens, fonts and the site's styles
 ```
 
 ## Development
 
 ```bash
-# Install dependencies
 npm ci
-
-# Start development server
-./run.sh
-# or
-npm run dev
-
-# Type check, lint and unit tests (the full gate)
-npm run check
-
-# Unit tests on their own
-npm run test:unit
-
-# Everything CI runs
-./ci/build.slow.sh
-
-# Lint / format on their own
-npm run lint
-npm run lint:fix
-npm run format
-npm run format:check
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev           # http://localhost:4321
+npm run check         # astro check, prettier --check and vitest: the full gate
+npm run test:unit     # vitest on its own
+npm run format        # prettier --write
+npm run build         # writes build/
+npm run preview       # serves build/
+./ci/build.slow.sh    # everything CI runs
 ```
 
 ## Pages
 
 - **/** - Home/About page
-- **/projects** - Project showcase (8 projects)
-- **/talks** - Speaking engagements (4 talks)
-- **/links** - External links (2 links)
+- **/projects** - Project showcase
+- **/talks** - Speaking engagements
+- **/links** - External links
 - **/blog** - Blog index
-- **/blog/[slug]** - Individual blog posts (2 posts)
+- **/blog/[slug]** - Individual blog posts
+
+Every page is written as a file (`build.format: 'file'`), so `/blog` is `build/blog.html` and is
+served at `/blog` with no redirect to `/blog/`.
+
+## Adding a blog post
+
+Add its entry to `src/lib/data/blog.ts`, write the post as an `.astro` file in `src/lib/posts/`,
+and map its slug in `src/lib/posts/index.ts`. The map is a `Record` over every slug, so a post
+missing from it is a type error, and the sitemap lists it on its own.
 
 ## Design
 
-- **Theming**: CSS custom-property tokens in `app.css`, switched by
-  `ThemeToggle.svelte`. Dark is the default and lives on `:root`, so it holds
-  even when no `data-theme` attribute is set at all; light opts in via
-  `[data-theme='light']` and `[data-theme='dark']` is the explicit override.
-  The choice is stored in `localStorage` and applied by an inline script in
-  `+layout.svelte` before first paint so there is no flash.
-- **Typography**: Self-hosted Hanken Grotesk (UI) and JetBrains Mono (code),
-  subset to latin and preloaded from `static/fonts/`
-- **Mobile-First**: Responsive grid layouts with Tailwind breakpoints
-- **Icons**: Custom SVG components for GitHub, LinkedIn, X, Email, etc.
+- **Theming**: CSS custom-property tokens in `app.css`. Dark is the default and lives on `:root`,
+  so it holds with no `data-theme` attribute at all (JavaScript off); light opts in via
+  `[data-theme='light']`. The choice is stored in `localStorage` and applied by an inline script
+  in `Base.astro` before first paint, so there is no flash.
+- **Typography**: Self-hosted Hanken Grotesk (UI) and JetBrains Mono (code), subset to latin and
+  preloaded from `public/fonts/`
+- **Styles**: the stylesheet is inlined into every page (`build.inlineStylesheets: 'always'`), and
+  component styles are scoped by class (`scopedStyleStrategy: 'class'`)
 - **Accessibility**: WCAG AA contrast on text tokens, visible focus rings, and
   `prefers-reduced-motion` support throughout
-
-## Build Output
-
-Static HTML pages generated in `/build`:
-
-- All routes pre-rendered at build time
-- Optimized assets in `_app/immutable/`
-- Ready for deployment to any static host
-
-## Migration Notes
-
-This site was migrated from Elm 0.19.1 to SvelteKit (now 3.x), preserving:
-
-- Exact dark theme color palette
-- All content (projects, talks, links, blog posts)
-- Navigation structure and footer
-- Mobile-responsive design
-- SEO-friendly static HTML generation
-
-Key improvements:
-
-- Simpler component syntax with Svelte 5 runes
-- Faster builds and hot module replacement
-- Native TypeScript support
-- Better developer experience

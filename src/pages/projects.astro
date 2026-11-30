@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Shell from '#lib/components/Shell.astro';
+import Seo from '#lib/components/Seo.astro';
+import ProjectCard from '#lib/components/cards/ProjectCard.astro';
+import { projects } from '#lib/data/projects.ts';
+---
+
+<Base>
+  <Seo
+    slot="head"
+    title="Projects"
+    description="Open source projects and products by Michael Bryzek, including Rallyd, API Builder, and Schema Evolution Manager."
+  />
+
+  <Shell title="Projects">
+    <div class="card-grid">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </Shell>
+</Base>

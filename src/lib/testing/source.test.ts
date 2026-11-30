@@ -29,23 +29,23 @@ describe('readSourceDir', () => {
   });
 
   it('does not recurse', () => {
-    const names = readSourceDir(import.meta.url, '../..', '.svelte').map(([name]) => name);
+    const names = readSourceDir(import.meta.url, '../..', '.astro').map(([name]) => name);
 
-    expect(names).not.toContain(join('lib', 'components', 'ui', 'Link.svelte'));
+    expect(names).not.toContain(join('lib', 'components', 'ui', 'Link.astro'));
   });
 });
 
 describe('readSourceTree', () => {
-  const entries = readSourceTree(import.meta.url, '../..', ['.css', '.svelte']);
+  const entries = readSourceTree(import.meta.url, '../..', ['.css', '.astro']);
   const names = entries.map(([name]) => name);
 
   it('recurses past the directory it was given', () => {
-    expect(names).toContain(join('lib', 'components', 'ui', 'Link.svelte'));
+    expect(names).toContain(join('lib', 'components', 'ui', 'Link.astro'));
   });
 
   it('takes every suffix it is given, and nothing else', () => {
     expect(names).toContain('app.css');
-    expect(names.every((name) => name.endsWith('.css') || name.endsWith('.svelte'))).toBe(true);
+    expect(names.every((name) => name.endsWith('.css') || name.endsWith('.astro'))).toBe(true);
   });
 
   it('returns each path relative to that directory, with its text, sorted', () => {

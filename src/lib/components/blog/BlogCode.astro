@@ -1,0 +1,9 @@
+---
+interface Props {
+  lines: readonly string[];
+}
+
+const { lines } = Astro.props;
+---
+
+<pre class="codeblock">{lines.join('\n')}</pre>

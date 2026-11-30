@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Shell from '#lib/components/Shell.astro';
+import Seo from '#lib/components/Seo.astro';
+import TalkCard from '#lib/components/cards/TalkCard.astro';
+import { talks } from '#lib/data/talks.ts';
+---
+
+<Base>
+  <Seo
+    slot="head"
+    title="Talks"
+    description="Conference talks and presentations by Michael Bryzek on microservices, testing in production, and startups."
+  />
+
+  <Shell title="Talks">
+    <div class="card-grid">
+      {talks.map((talk) => (
+        <TalkCard talk={talk} />
+      ))}
+    </div>
+  </Shell>
+</Base>

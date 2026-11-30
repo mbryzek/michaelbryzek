@@ -1,0 +1,33 @@
+---
+export interface ItemWithTitle {
+  title: string;
+  content: string;
+}
+
+interface Props {
+  items: readonly ItemWithTitle[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul>
+  {items.map((item) => (
+    <li>
+      <span class="title">{item.title}</span>
+      <span>{item.content}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li {
+    margin-bottom: var(--space-3);
+  }
+  .title {
+    display: block;
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+</style>

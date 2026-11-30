@@ -7,7 +7,7 @@
  * and under the 3:1 that WCAG 2.2 SC 2.4.13 (Focus Appearance) and SC 1.4.11
  * (Non-text Contrast) both ask of a focus indicator.
  *
- * Nothing in the repo could catch that. svelte-check, eslint and prettier are
+ * Nothing in the repo could catch that. astro check and prettier are
  * blind to colour, and a screenshot taken with a mouse never shows the ring at
  * all — the ISS-4572 change that put the site ring on every focusable element
  * also removed the browser outline that had been quietly covering for it on

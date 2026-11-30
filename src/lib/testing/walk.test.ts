@@ -8,14 +8,14 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { svelteSources } from './walk';
+import { astroSources } from './walk';
 
-describe('svelteSources', () => {
-  const files = svelteSources('src');
+describe('astroSources', () => {
+  const files = astroSources('src');
 
   it('recurses past the root, rather than listing one level', () => {
     // Four directories deep, so a walk that stopped at `src` would miss it.
-    expect(files).toContain(join('src', 'lib', 'components', 'ui', 'Link.svelte'));
+    expect(files).toContain(join('src', 'lib', 'components', 'ui', 'Link.astro'));
   });
 
   it('returns repo-relative paths a caller can read as it got them', () => {
@@ -25,18 +25,18 @@ describe('svelteSources', () => {
     }
   });
 
-  it('returns only .svelte files', () => {
+  it('returns only .astro files', () => {
     for (const path of files) {
-      expect(path.endsWith('.svelte'), `${path} is not a .svelte file`).toBe(true);
+      expect(path.endsWith('.astro'), `${path} is not a .astro file`).toBe(true);
     }
   });
 
   it('sweeps only under the root it was given', () => {
-    const routes = svelteSources(join('src', 'routes'));
+    const pages = astroSources(join('src', 'pages'));
 
-    expect(routes.length).toBeGreaterThan(0);
-    expect(routes.length).toBeLessThan(files.length);
-    for (const path of routes) {
+    expect(pages.length).toBeGreaterThan(0);
+    expect(pages.length).toBeLessThan(files.length);
+    for (const path of pages) {
       expect(files).toContain(path);
     }
   });

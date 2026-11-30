@@ -84,8 +84,8 @@ describe('site content', () => {
     expect(offenders).toEqual([]);
   });
 
-  // `cards/Card.svelte` keys its paragraphs by their text, and Svelte throws on
-  // a duplicate key — so a paragraph pasted twice into one card breaks the page.
+  // Each entry renders as its own paragraph of the card, so a paragraph pasted
+  // twice into one description shows twice on the page.
   it('repeats no paragraph within one description', () => {
     const descriptions = [
       ...projects.map((p) => ({ where: `projects[${p.name}]`, value: p.description })),

@@ -1,0 +1,22 @@
+---
+import { documentTitle } from '#lib/site.ts';
+
+/**
+ * The head for a page that is not a real address on this site — the error
+ * page, which the static build emits as `404.html` for every unknown path.
+ * It gets a title like every other page, asks crawlers not to index it, and
+ * declares no canonical or `og:url`: both would name the very path that does
+ * not exist. Separate from `Seo.astro` rather than a flag on it, so that
+ * component's canonical stays unconditional.
+ */
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<title>{documentTitle(title)}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="noindex" />

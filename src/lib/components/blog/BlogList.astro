@@ -1,0 +1,13 @@
+---
+interface Props {
+  items: readonly string[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul>
+  {items.map((item) => (
+    <li>{item}</li>
+  ))}
+</ul>

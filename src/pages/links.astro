@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Shell from '#lib/components/Shell.astro';
+import Seo from '#lib/components/Seo.astro';
+import LinkCard from '#lib/components/cards/LinkCard.astro';
+import { links } from '#lib/data/links.ts';
+---
+
+<Base>
+  <Seo slot="head" title="Links" description="Links to people and projects connected to Michael Bryzek." />
+
+  <Shell title="Links">
+    <div class="card-grid">
+      {links.map((link) => (
+        <LinkCard link={link} />
+      ))}
+    </div>
+  </Shell>
+</Base>

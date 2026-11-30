@@ -1,39 +1,32 @@
 /**
- * @vitest-environment happy-dom
- *
- * The three cards share one shell (`Card.svelte`), and `app.css` styles that
- * shell by class name. These mount each card and pin what a visitor gets: the
+ * The three cards share one shell (`Card.astro`), and `app.css` styles that
+ * shell by class name. These render each card and pin what a visitor gets: the
  * title, where it links, and one paragraph per description entry — plus the
  * one structural rule the shell exists to keep, that a card with several links
  * is never wrapped in an outer anchor.
  */
-import { flushSync, mount, unmount, type Component } from 'svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Link, Project, Talk } from '#lib/types.ts';
+import { renderDocument } from '#lib/testing/render.ts';
+import LinkCard from './LinkCard.astro';
+import TalkCard from './TalkCard.astro';
+import ProjectCard from './ProjectCard.astro';
 
-const LinkCard = (await import('./LinkCard.svelte')).default;
-const TalkCard = (await import('./TalkCard.svelte')).default;
-const ProjectCard = (await import('./ProjectCard.svelte')).default;
+let document: Document;
 
-function render<P extends Record<string, unknown>>(component: Component<P>, props: P) {
-  const instance = mount(component, { target: document.body, props });
-  flushSync();
-  return instance;
+async function render(component: Parameters<typeof renderDocument>[0], props: Record<string, unknown>) {
+  document = await renderDocument(component, { props });
 }
 
 const card = () => document.querySelector('.project')!;
 const title = () => card().querySelector('.project-top .pname')!;
 const paragraphs = () => [...card().querySelectorAll('.pdesc')].map((p) => p.textContent);
 
-afterEach(() => {
-  document.body.innerHTML = '';
-});
-
 describe('LinkCard', () => {
   const link: Link = { name: 'rallyd', description: ['First.', 'Second.'], url: 'https://rallyd.net' };
 
   it('is one anchor to the link, with the title, the arrow and each description paragraph', async () => {
-    const instance = render(LinkCard, { link });
+    await render(LinkCard, { link });
 
     expect(card().tagName).toBe('A');
     expect(card().getAttribute('href')).toBe('https://rallyd.net');
@@ -41,8 +34,6 @@ describe('LinkCard', () => {
     expect(title().textContent).toBe('rallyd');
     expect(card().querySelector('.project-top .arrow svg')).not.toBeNull();
     expect(paragraphs()).toEqual(['First.', 'Second.']);
-
-    await unmount(instance);
   });
 });
 
@@ -56,7 +47,7 @@ describe('TalkCard', () => {
   };
 
   it('is one anchor to the video, with the title, the event line and the description', async () => {
-    const instance = render(TalkCard, { talk });
+    await render(TalkCard, { talk });
 
     expect(card().tagName).toBe('A');
     expect(card().getAttribute('href')).toBe(talk.videoUrl);
@@ -64,8 +55,6 @@ describe('TalkCard', () => {
     expect(card().querySelector('.arrow')).not.toBeNull();
     expect(card().querySelector('.talk-meta')!.textContent).toBe('Podcast · January 2025');
     expect(paragraphs()).toEqual(['A conversation.']);
-
-    await unmount(instance);
   });
 });
 
@@ -78,7 +67,7 @@ describe('ProjectCard', () => {
   };
 
   it('is a plain container whose title links to the primary url, with an icon per link and no arrow', async () => {
-    const instance = render(ProjectCard, { project });
+    await render(ProjectCard, { project });
 
     expect(card().tagName).toBe('DIV');
     expect(card().closest('a')).toBeNull();
@@ -91,16 +80,12 @@ describe('ProjectCard', () => {
       'GitHub repository'
     ]);
     expect(paragraphs()).toEqual(['One.', 'Two.']);
-
-    await unmount(instance);
   });
 
   it('renders a plain title when the project has no url at all', async () => {
-    const instance = render(ProjectCard, { project: { name: 'quiet', description: ['Only.'] } });
+    await render(ProjectCard, { project: { name: 'quiet', description: ['Only.'] } });
 
     expect(title().tagName).toBe('P');
     expect(card().querySelectorAll('a')).toHaveLength(0);
-
-    await unmount(instance);
   });
 });

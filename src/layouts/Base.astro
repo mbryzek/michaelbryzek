@@ -1,0 +1,66 @@
+---
+import '../app.css';
+
+// The document every page renders into. A page puts its <Seo> (or
+// <NoindexHead>) in the `head` slot and its <Shell> in the default one.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Set the stored theme before first paint, so there is no flash. */}
+    <script is:inline>
+      (function () {
+        // localStorage throws when storage is blocked (Safari Lockdown Mode,
+        // sandboxed iframes). :root carries the dark palette, so an unset
+        // attribute renders the same dark default this script would have
+        // written, but a throw would lose a stored 'light' preference, so guard
+        // it and set the attribute anyway.
+        let stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch {
+          stored = null;
+        }
+        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark'; // Default to dark
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <script is:inline>
+      // Every theme toggle on the page (the desktop and the mobile one). Reads the
+      // live attribute rather than assuming a starting theme: the absent
+      // attribute is dark, matching the palette.
+      document.querySelectorAll('.theme-toggle').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+          const html = document.documentElement;
+          const nextTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+
+          html.classList.add('theme-transitioning');
+          html.setAttribute('data-theme', nextTheme);
+          // Storage can be blocked (Safari Lockdown Mode, sandboxed iframes). The
+          // theme still applies for this page view; only persistence is lost.
+          try {
+            localStorage.setItem('theme', nextTheme);
+          } catch {
+            // Nothing to do — the preference simply is not remembered here.
+          }
+
+          setTimeout(function () {
+            html.classList.remove('theme-transitioning');
+          }, 200);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 /**
- * `static/_headers` is the host's cache policy (Cloudflare Pages reads it from
+ * `public/_headers` is the host's cache policy (Cloudflare Pages reads it from
  * the build root). The content-addressed paths are the ones safe to cache for a
  * year: their filenames change whenever their bytes do. Everything else — the
  * prerendered HTML in particular — must stay revalidated, or a release would sit
@@ -25,15 +25,15 @@ function rules(text: string): [string, string[]][] {
   return out;
 }
 
-const headers = rules(readSource(import.meta.url, '../static/_headers'));
+const headers = rules(readSource(import.meta.url, '../public/_headers'));
 
-describe('static/_headers', () => {
-  it.each(['/_app/immutable/*', '/fonts/*'])('caches %s as immutable for a year', (pattern) => {
+describe('public/_headers', () => {
+  it.each(['/_astro/*', '/fonts/*'])('caches %s as immutable for a year', (pattern) => {
     expect(headers.find(([path]) => path === pattern)?.[1]).toContain(IMMUTABLE);
   });
 
   it('marks nothing immutable outside the content-addressed paths', () => {
     const immutable = headers.filter(([, lines]) => lines.some((l) => l.includes('immutable'))).map(([path]) => path);
-    expect(immutable.sort()).toEqual(['/_app/immutable/*', '/fonts/*']);
+    expect(immutable.sort()).toEqual(['/_astro/*', '/fonts/*']);
   });
 });

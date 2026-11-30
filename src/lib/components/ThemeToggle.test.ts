@@ -4,13 +4,13 @@
  * The palette and the toggle icon each decide what "no `data-theme` attribute"
  * means, and for a while they disagreed: the icon treated it as dark (sun, i.e.
  * "switch to light") while `:root` carried the LIGHT tokens. Every normal page
- * load hides that, because the inline script in `+layout.svelte` stamps the
+ * load hides that, because the inline script in `Base.astro` stamps the
  * attribute on before first paint — so the only visitors who ever saw it were
  * the ones with JS disabled, or behind a CSP that forbids inline script, who got
  * a light page whose one theme control offered to switch to light.
  *
  * Nothing else here can catch that. It is pure cascade, invisible to
- * svelte-check and to every screenshot taken with JS on, and each half of it
+ * astro check and to every screenshot taken with JS on, and each half of it
  * reads as correct on its own — you have to compare the two to see it. So pin
  * both halves and, above all, that they agree.
  */
@@ -19,7 +19,8 @@ import { captures, ruleBlockBody, styleBlock } from '#lib/testing/regex.ts';
 import { readSource } from '#lib/testing/source.ts';
 
 const appCss = readSource(import.meta.url, '../../app.css');
-const themeToggle = readSource(import.meta.url, './ThemeToggle.svelte');
+const themeToggle = readSource(import.meta.url, './ThemeToggle.astro');
+const base = readSource(import.meta.url, '../../layouts/Base.astro');
 
 /** The custom-property names declared inside the first `<selector> { ... }` block. */
 function tokenNamesIn(selector: string): string[] {
@@ -85,7 +86,7 @@ describe('theme palette fallback', () => {
 });
 
 describe('theme toggle icon fallback', () => {
-  // Svelte scopes these rules at compile time and vitest never applies them, so
+  // Astro scopes these rules at compile time and vitest never applies them, so
   // read the source: what matters is which attribute state each rule keys off.
   const css = styleBlock(themeToggle);
 
@@ -107,6 +108,6 @@ describe('theme toggle icon fallback', () => {
     // `getAttribute(...) === 'light' ? 'dark' : 'light'` treats the absent
     // attribute as dark, matching the palette. Inverting the comparison would
     // make the first click on a no-JS-rendered page a no-op.
-    expect(themeToggle).toMatch(/getAttribute\('data-theme'\) === 'light' \? 'dark' : 'light'/);
+    expect(base).toMatch(/getAttribute\('data-theme'\) === 'light' \? 'dark' : 'light'/);
   });
 });

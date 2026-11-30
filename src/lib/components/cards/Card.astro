@@ -1,0 +1,65 @@
+---
+import Link from '#lib/components/ui/Link.astro';
+import ArrowUpRightIcon from '#lib/components/icons/ArrowUpRightIcon.astro';
+
+/**
+ * The shell every card in a `.card-grid` shares: the `.project` container, the
+ * `.project-top` title row and the description paragraphs. `app.css` styles it
+ * by those class names (and `focusRing.test.ts` reads them), so they are
+ * spelled here and nowhere else.
+ *
+ * Two shapes, and the type keeps them apart:
+ *
+ * - `href` — the whole card is one anchor, marked by the arrow. Nothing inside
+ *   it may be interactive, so it takes no `titleHref` and no `trailing` slot.
+ * - no `href` — the card is a plain container whose interactive pieces are
+ *   their own anchors: the title (`titleHref`) and whatever the `trailing`
+ *   slot renders. Wrapping those in an outer anchor would nest interactive
+ *   content, which is invalid HTML and breaks keyboard and screen-reader
+ *   semantics.
+ *
+ * The default slot renders between the title row and the description.
+ */
+type Props = {
+  title: string;
+  description: readonly string[];
+} & ({ href: string; titleHref?: never } | { href?: never; titleHref?: string | undefined });
+
+const { title, description, href, titleHref } = Astro.props;
+---
+
+{href ? (
+  <Link class="project" href={href}>
+    <div class="project-top">
+      <p class="pname">{title}</p>
+      <span class="arrow">
+        <ArrowUpRightIcon />
+      </span>
+    </div>
+    <slot />
+    <div class="flex flex-1 flex-col gap-2">
+      {description.map((text) => (
+        <p class="pdesc">{text}</p>
+      ))}
+    </div>
+  </Link>
+) : (
+  <div class="project">
+    <div class="project-top">
+      {titleHref ? (
+        <Link class="pname" href={titleHref}>
+          {title}
+        </Link>
+      ) : (
+        <p class="pname">{title}</p>
+      )}
+      <slot name="trailing" />
+    </div>
+    <slot />
+    <div class="flex flex-1 flex-col gap-2">
+      {description.map((text) => (
+        <p class="pdesc">{text}</p>
+      ))}
+    </div>
+  </div>
+)}

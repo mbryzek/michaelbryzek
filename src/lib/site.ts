@@ -15,6 +15,18 @@ export function documentTitle(title: string, nameFirst = false): string {
   return nameFirst ? `${SITE_NAME} - ${title}` : `${title} - ${SITE_NAME}`;
 }
 
+/**
+ * The route a page is served at, from the pathname Astro renders it under. The
+ * build writes every page as a file (`build.format: 'file'`), so a page renders
+ * under its file's name, `/blog.html` and `/index.html`, while the host serves
+ * it at `/blog` and `/`: the address every canonical, `og:url` and nav match
+ * names.
+ */
+export function routePath(pathname: string): string {
+  if (pathname === '/index.html') return '/';
+  return pathname.endsWith('.html') ? pathname.slice(0, -'.html'.length) : pathname;
+}
+
 /** `path` is always a rooted path ('/', '/blog', '/blog/<slug>'). */
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path}`;

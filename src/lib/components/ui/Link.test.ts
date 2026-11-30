@@ -1,15 +1,13 @@
 /**
- * @vitest-environment happy-dom
- *
  * Three things are pinned here, and only the last one is about this component.
  *
  * `target="_blank"` without `rel="noopener"` hands the opened document a live
  * `window.opener` handle on this one, and a rooted path opened in a new tab
- * bypasses client-side routing and strands the visitor in a second tab of the
- * same site (#32, which was that bug). Neither is visible to the build,
- * svelte-check, eslint or any other test — a hand-written anchor that gets one
- * half wrong renders and passes. So the sweep below fails the suite the moment
- * a copy of those attributes reappears anywhere outside this file.
+ * strands the visitor in a second tab of the same site (#32, which was that
+ * bug). Neither is visible to the build, astro check or any other test — a
+ * hand-written anchor that gets one half wrong renders and passes. So the sweep
+ * below fails the suite the moment a copy of those attributes reappears
+ * anywhere outside this file.
  *
  * The site's focus ring is the same shape of rule one property over: every
  * interactive element shows it, and an anchor that misses it degrades to the
@@ -19,103 +17,83 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
-import { afterEach, describe, expect, it } from 'vitest';
-import { svelteSources } from '#lib/testing/walk.ts';
-
-const Link = (await import('./Link.svelte')).default;
+import { describe, expect, it } from 'vitest';
+import { renderDocument } from '#lib/testing/render.ts';
+import { astroSources } from '#lib/testing/walk.ts';
+import Link from './Link.astro';
 
 const SRC = 'src';
-const OWNER = join('lib', 'components', 'ui', 'Link.svelte');
+const OWNER = join('lib', 'components', 'ui', 'Link.astro');
 
 /** Every `<a ...>` open tag in `source`, attributes included. */
 function anchorTags(source: string): string[] {
   return source.match(/<a\b[^>]*>/gs) ?? [];
 }
 
-function mountLink(props: { href: string; class?: string; ariaLabel?: string }) {
-  const component = mount(Link, {
-    target: document.body,
-    props: {
-      ...props,
-      children: createRawSnippet(() => ({ render: () => '<span>label</span>' }))
-    }
-  });
-  flushSync();
-  return component;
+async function renderLink(props: { href: string; class?: string; ariaLabel?: string }): Promise<HTMLAnchorElement> {
+  const document = await renderDocument(Link, { props, slots: { default: '<span>label</span>' } });
+  return document.querySelector('a')!;
 }
-
-const anchor = () => document.querySelector('a')!;
-
-afterEach(() => {
-  document.body.innerHTML = '';
-});
 
 describe('Link', () => {
   it('opens an off-origin href in a new tab without leaking the opener', async () => {
-    const component = mountLink({ href: 'https://rallyd.net' });
+    const anchor = await renderLink({ href: 'https://rallyd.net' });
 
-    expect(anchor().getAttribute('target')).toBe('_blank');
-    expect(anchor().getAttribute('rel')).toBe('noopener noreferrer');
-
-    await unmount(component);
+    expect(anchor.getAttribute('target')).toBe('_blank');
+    expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('leaves a path on this site in the same tab', async () => {
-    const component = mountLink({ href: '/blog/managing-state-in-elm-single-page-apps' });
+    const anchor = await renderLink({ href: '/blog/managing-state-in-elm-single-page-apps' });
 
-    expect(anchor().hasAttribute('target')).toBe(false);
-    expect(anchor().hasAttribute('rel')).toBe(false);
-
-    await unmount(component);
+    expect(anchor.hasAttribute('target')).toBe(false);
+    expect(anchor.hasAttribute('rel')).toBe(false);
   });
 
   it('leaves a mailto: href in the same tab', async () => {
-    const component = mountLink({ href: 'mailto:mbryzek@gmail.com' });
+    const anchor = await renderLink({ href: 'mailto:mbryzek@gmail.com' });
 
-    expect(anchor().hasAttribute('target')).toBe(false);
-
-    await unmount(component);
+    expect(anchor.hasAttribute('target')).toBe(false);
   });
 
   it('passes class through, because the card CSS keys on it', async () => {
-    const component = mountLink({ href: 'https://rallyd.net', class: 'project' });
+    const anchor = await renderLink({ href: 'https://rallyd.net', class: 'project' });
 
     // The call site's class is kept AND the ring is added — they are
     // concatenated, not chosen between, or passing `class` would silently opt
     // that anchor out of the site's focus indicator.
-    expect(anchor().getAttribute('class')).toBe('project focus-ring');
-
-    await unmount(component);
+    expect(anchor.getAttribute('class')).toBe('project focus-ring');
   });
 
   it('rings every anchor, so no call site decides whether this one shows focus', async () => {
-    const component = mountLink({ href: 'https://rallyd.net' });
+    const anchor = await renderLink({ href: 'https://rallyd.net' });
 
-    expect(anchor().getAttribute('class')).toBe('focus-ring');
-
-    await unmount(component);
+    expect(anchor.getAttribute('class')).toBe('focus-ring');
   });
 
   it('passes ariaLabel through as aria-label for icon-only links', async () => {
-    const component = mountLink({ href: 'https://github.com/mbryzek', ariaLabel: 'GitHub' });
+    const anchor = await renderLink({ href: 'https://github.com/mbryzek', ariaLabel: 'GitHub' });
 
-    expect(anchor().getAttribute('aria-label')).toBe('GitHub');
-
-    await unmount(component);
+    expect(anchor.getAttribute('aria-label')).toBe('GitHub');
   });
 
   it('emits no aria-label when the call site passes none', async () => {
-    const component = mountLink({ href: 'https://rallyd.net' });
+    const anchor = await renderLink({ href: 'https://rallyd.net' });
 
-    expect(anchor().hasAttribute('aria-label')).toBe(false);
+    expect(anchor.hasAttribute('aria-label')).toBe(false);
+  });
 
-    await unmount(component);
+  it('wraps its content with no whitespace of its own', async () => {
+    // Inline text runs straight into a link ("building Playbook, helping"), so
+    // a space inside the anchor would render as a stray gap before the comma.
+    const anchor = await renderLink({ href: 'https://rallyd.net' });
+
+    expect(anchor.innerHTML).toBe('<span>label</span>');
   });
 });
 
 describe('this component owns the new-tab decision', () => {
-  const files = svelteSources(SRC).filter((path) => !path.endsWith(OWNER));
+  const files = astroSources(SRC).filter((path) => !path.endsWith(OWNER));
 
   it('finds the components to sweep', () => {
     expect(files.length).toBeGreaterThan(10);
@@ -136,7 +114,7 @@ describe('this component owns the new-tab decision', () => {
     for (const tag of anchorTags(source)) {
       // The failure this catches is an off-origin <a> with no rel at all, which
       // the target/rel sweep above cannot see.
-      expect(tag, `${path} links off-origin from a raw <a> — use ui/Link.svelte`).not.toMatch(/href\s*=\s*["']https?:/);
+      expect(tag, `${path} links off-origin from a raw <a> — use ui/Link.astro`).not.toMatch(/href\s*=\s*["']https?:/);
     }
   });
 });

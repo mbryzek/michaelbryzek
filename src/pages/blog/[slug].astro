@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Shell from '#lib/components/Shell.astro';
+import Seo from '#lib/components/Seo.astro';
+import { blogPosts, type BlogPostEntry } from '#lib/data/blog.ts';
+import { postComponents } from '#lib/posts/index.ts';
+
+// One page per post, straight off `blogPosts`, so a post reachable by URL alone
+// is in the static build whether or not anything links to it.
+export const getStaticPaths = (() => blogPosts.map((post) => ({ params: { slug: post.slug }, props: { post } }))) satisfies GetStaticPaths;
+
+interface Props {
+  post: BlogPostEntry;
+}
+
+const { post } = Astro.props;
+const Post = postComponents[post.slug];
+---
+
+<Base>
+  <Seo slot="head" title={post.title} description={`Blog post by Michael Bryzek: ${post.title}`} />
+
+  <Shell>
+    <Post title={post.title} date={post.date} />
+  </Shell>
+</Base>

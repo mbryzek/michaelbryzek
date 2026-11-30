@@ -20,8 +20,8 @@
 import { describe, expect, it } from 'vitest';
 import { readSource, readSourceTree } from '#lib/testing/source.ts';
 
-/** Every `.css` and `.svelte` file under `src/`, as `[path relative to src, text]`. */
-const stylesheets = (): [string, string][] => readSourceTree(import.meta.url, '.', ['.css', '.svelte']);
+/** Every `.css` and `.astro` file under `src/`, as `[path relative to src, text]`. */
+const stylesheets = (): [string, string][] => readSourceTree(import.meta.url, '.', ['.css', '.astro']);
 
 /**
  * `css` with every `@media (prefers-reduced-motion: reduce)` block removed.

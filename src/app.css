@@ -135,7 +135,7 @@
 /* ---------------- DARK (the default) ---------------- */
 /* The dark tokens live on :root so that a document whose data-theme attribute
    was never set still renders the theme this site actually defaults to. That
-   happens whenever the inline script in +layout.svelte does not run — JS off,
+   happens whenever the inline script in Base.astro does not run — JS off,
    or a CSP that forbids inline script — and it used to leave a light page whose
    only theme control was the sun, i.e. an offer to switch to the theme already
    on screen. LIGHT below must stay BELOW this block: the two selectors have
@@ -278,7 +278,7 @@ html.theme-transitioning *::after {
    outranks this class — and this stylesheet is unlayered while Tailwind's
    utilities sit in a cascade layer, so it outranks a `w-[Npx]` utility too — so
    such a rule wins in silence, over a component that looks like it decides its
-   own size. Rebinding the token also inherits into a Svelte scoped `<style>`,
+   own size. Rebinding the token also inherits into a component's scoped `<style>`,
    which a rule written here cannot reach at all. */
 .icon {
   width: var(--icon-size);
@@ -629,7 +629,7 @@ code {
 /* The project name renders as an anchor; strip default link styling so it keeps
    the plain look and the card's hover treatment (.project:hover .pname). This
    lives here rather than in ProjectCard because the anchor is emitted by
-   ui/Link.svelte, which a scoped rule in the card cannot reach. */
+   ui/Link.astro, which a scoped rule in the card cannot reach. */
 .project a.pname {
   text-decoration: none;
   color: inherit;

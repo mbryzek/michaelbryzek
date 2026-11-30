@@ -2,7 +2,7 @@
  * Test-only support for the suites that assert on a source file's own text.
  *
  * Several defects in this repo are pure cascade or pure markup — invisible to
- * `svelte-check`, to eslint and to a DOM with no layout engine — so the tests
+ * `astro check` and to a DOM with no layout engine — so the tests
  * that pin them read the stylesheet and the components as strings. Resolving a
  * path relative to the test that asks for it is the one step every such suite
  * needs, and it is worth owning once: `new URL(relative, import.meta.url)` is

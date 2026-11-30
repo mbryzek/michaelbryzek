@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import NoindexHead from '#lib/components/NoindexHead.astro';
+import Shell from '#lib/components/Shell.astro';
+import { urls } from '#lib/urls.ts';
+
+// The host serves build/404.html, with a 404 status, for every path the site
+// does not have.
+const status = 404;
+const message = 'Not Found';
+---
+
+<Base>
+  <NoindexHead slot="head" title="Page not found" description={message} />
+
+  <Shell>
+    <div class="flex flex-col items-center justify-center py-16 text-center">
+      <p class="error-status">{status}</p>
+      <p class="error-message">{message}</p>
+      <a class="btn focus-ring" href={urls.index}>
+        Go home
+      </a>
+    </div>
+  </Shell>
+</Base>
+
+<style>
+  .error-status {
+    font-size: var(--text-4xl);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text);
+    margin: 0 0 var(--space-3);
+  }
+  .error-message {
+    font-size: var(--text-md);
+    color: var(--text-muted);
+    margin: 0 0 var(--space-6);
+  }
+</style>

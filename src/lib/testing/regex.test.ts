@@ -21,14 +21,14 @@ describe('ruleBlockBody', () => {
   it('reads a compound selector as itself, not as a pattern matching a neighbour', () => {
     // The silent half. An unescaped `.` between the two classes is "any
     // character", so `.btn.active` also matches `.btn-active` — and the block
-    // written first wins. `Shell.svelte` writes `.mobile-menu-button.active`.
+    // written first wins. `Shell.astro` writes `.mobile-menu-button.active`.
     const css = '.btn-active {\n  color: blue;\n}\n.btn.active {\n  color: red;\n}';
 
     expect(ruleBlockBody(css, '.btn.active')).toContain('red');
   });
 
   it('reads a selector carrying brackets and parentheses', () => {
-    // The loud half, and a real selector: `ThemeToggle.svelte` keys its icons off
+    // The loud half, and a real selector: `ThemeToggle.astro` keys its icons off
     // this one. Escaping only the leading `h` leaves `(` opening a capture group,
     // which both breaks the match and renumbers the group the body comes from.
     const selector = "html:not([data-theme='light']) .icon-sun";

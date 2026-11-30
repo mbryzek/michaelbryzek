@@ -1,0 +1,40 @@
+---
+import type { Project } from '#lib/types.ts';
+import Card from './Card.astro';
+import Link from '#lib/components/ui/Link.astro';
+import WebsiteIcon from '#lib/components/icons/WebsiteIcon.astro';
+import GithubIcon from '#lib/components/icons/GithubIcon.astro';
+import BlogIcon from '#lib/components/icons/BlogIcon.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+// Primary link priority: projectUrl > githubUrl > blogUrl
+const primaryUrl = project.projectUrl || project.githubUrl || project.blogUrl || undefined;
+
+/* A project has several links (the name and each icon), so it is the card's
+   non-anchor shape: each is a real <a>, and none sits inside an outer one. */
+---
+
+<Card title={project.name} titleHref={primaryUrl} description={project.description}>
+  <div slot="trailing" class="card-icons">
+    {project.projectUrl && (
+      <Link href={project.projectUrl} ariaLabel="Project website">
+        <WebsiteIcon />
+      </Link>
+    )}
+    {project.githubUrl && (
+      <Link href={project.githubUrl} ariaLabel="GitHub repository">
+        <GithubIcon />
+      </Link>
+    )}
+    {project.blogUrl && (
+      <Link href={project.blogUrl} ariaLabel="Blog post">
+        <BlogIcon />
+      </Link>
+    )}
+  </div>
+</Card>

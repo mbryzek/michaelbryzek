@@ -1,5 +1,6 @@
 node_modules/
-.svelte-kit/
+.astro/
 build/
+public/
 package-lock.json
 ci-test-reports/

@@ -1,0 +1,25 @@
+---
+import type { Talk } from '#lib/types.ts';
+import Card from './Card.astro';
+
+interface Props {
+  talk: Talk;
+}
+
+const { talk } = Astro.props;
+---
+
+<Card title={talk.title} href={talk.videoUrl} description={talk.description}>
+  <p class="talk-meta">
+    {talk.event} · {talk.date}
+  </p>
+</Card>
+
+<style>
+  .talk-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-subtle);
+    margin: 0;
+  }
+</style>

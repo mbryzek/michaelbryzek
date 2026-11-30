@@ -14,8 +14,8 @@
  * six copies had already been re-derived inside a component's scoped <style>,
  * where nothing in the stylesheet could reach it (ISS-4560).
  *
- * Nothing else here can see that. It is pure CSS — invisible to svelte-check,
- * to eslint and to prettier — and invisible in any screenshot taken with a
+ * Nothing else here can see that. It is pure CSS — invisible to astro check
+ * and to prettier — and invisible in any screenshot taken with a
  * mouse. So pin the mechanism rather than the six sites: one rule applies the
  * ring, and anything else that writes `outline: none` or reads `var(--ring)` is
  * a second copy by definition.
@@ -34,7 +34,7 @@ const APP_CSS = 'src/app.css';
  * read directly because the tailwind plugin owns `.css` and hands back nothing
  * for one globbed `?raw`.
  */
-const COMPONENTS = import.meta.glob('./**/*.svelte', {
+const COMPONENTS = import.meta.glob('./**/*.astro', {
   query: '?raw',
   import: 'default',
   eager: true
@@ -97,7 +97,7 @@ describe('the focus ring is applied in one place', () => {
   it('is applied from the markup, so it reaches components with scoped styles', () => {
     const users = sourcesMatching(/class=("[^"]*\bfocus-ring\b|\{[^}]*\bfocus-ring\b)/);
 
-    expect(users.every((path) => path.endsWith('.svelte'))).toBe(true);
+    expect(users.every((path) => path.endsWith('.astro'))).toBe(true);
     expect(users.length).toBeGreaterThan(1);
   });
 
@@ -116,11 +116,11 @@ describe('the focus ring is applied in one place', () => {
 });
 
 /**
- * `ui/Link.svelte` applies the class itself, so its own anchor carries no
+ * `ui/Link.astro` applies the class itself, so its own anchor carries no
  * literal `focus-ring` in the tag and every `<Link>` call site is covered
  * without one. `Link.test.ts` pins that by mounting the component.
  */
-const RING_OWNER = 'src/lib/components/ui/Link.svelte';
+const RING_OWNER = 'src/lib/components/ui/Link.astro';
 
 /** Every `<a ...>` and `<button ...>` open tag in `source`, attributes included. */
 const focusableTags = (source: string): string[] => source.match(/<(?:a|button)\b[^>]*>/gs) ?? [];
@@ -138,7 +138,7 @@ const CARRIES_RING = /class=(?:"[^"]*\bfocus-ring\b|\{[^}]*\bfocus-ring\b)/;
 const NOT_TABBABLE = /tabindex=(?:"-1"|'-1'|\{-1\})/;
 
 describe('every element a keyboard can reach opts in', () => {
-  const markup = Object.entries(SOURCES).filter(([path]) => path.endsWith('.svelte') && path !== RING_OWNER);
+  const markup = Object.entries(SOURCES).filter(([path]) => path.endsWith('.astro') && path !== RING_OWNER);
 
   it('finds the components to sweep', () => {
     // A walk that quietly returned nothing would turn this suite green with the

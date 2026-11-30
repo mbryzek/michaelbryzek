@@ -21,8 +21,8 @@ import { ruleBlockBody } from '#lib/testing/regex.ts';
 import { readSource, readSourceDir } from '#lib/testing/source.ts';
 
 const appCss = readSource(import.meta.url, '../../../app.css');
-const iconComponents = readSourceDir(import.meta.url, '.', '.svelte');
-const themeToggle = readSource(import.meta.url, '../ThemeToggle.svelte');
+const iconComponents = readSourceDir(import.meta.url, '.', '.astro');
+const themeToggle = readSource(import.meta.url, '../ThemeToggle.astro');
 
 /**
  * Every innermost `<selector> { ... }` block in `css`.
@@ -65,7 +65,7 @@ describe('icon glyph size has one source of truth', () => {
   it('leaves every icon component to the class rather than sizing itself', () => {
     expect(iconComponents.length).toBeGreaterThan(5);
 
-    for (const [name, source] of [...iconComponents, ['ThemeToggle.svelte', themeToggle] as const]) {
+    for (const [name, source] of [...iconComponents, ['ThemeToggle.astro', themeToggle] as const]) {
       const tags = [...source.matchAll(/<svg\b[^>]*>/g)].map((match) => match[0]);
       expect(tags.length, `no svg in ${name}`).toBeGreaterThan(0);
 
