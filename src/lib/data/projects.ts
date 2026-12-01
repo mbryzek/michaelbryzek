@@ -59,7 +59,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Personal Website',
-    description: ['This is the source code for this website, built with SvelteKit.'],
+    description: ['This is the source code for this website, built with Astro.'],
     githubUrl: 'https://github.com/mbryzek/michaelbryzek'
   }
 ];
