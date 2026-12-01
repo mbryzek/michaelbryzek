@@ -10,6 +10,7 @@
  * cache kept with the panel open is shown again.
  */
 import { describe, expect, it } from 'vitest';
+import { tagAttribute } from '#lib/testing/markup.ts';
 import { captures, ruleBlockBody } from '#lib/testing/regex.ts';
 import { renderWindow } from '#lib/testing/render.ts';
 import { readSource } from '#lib/testing/source.ts';
@@ -170,9 +171,7 @@ describe('the site name has one source of truth', () => {
   });
 
   it('gives the home <Shell> its title from SITE_NAME', () => {
-    const titles = (homeSource.match(/<Shell\b[^>]*>/gs) ?? []).flatMap((tag) => captures(tag, /\btitle=("[^"]*"|\{[^}]*\})/g));
-
-    expect(titles).toEqual(['{SITE_NAME}']);
+    expect(tagAttribute(homeSource, 'Shell', 'title')).toEqual(['{SITE_NAME}']);
   });
 });
 

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SITE_NAME } from '#lib/site.ts';
-import { captures } from '#lib/testing/regex.ts';
+import { openTags, tagAttribute } from '#lib/testing/markup.ts';
 import { renderDocument } from '#lib/testing/render.ts';
 import { astroSources } from '#lib/testing/walk.ts';
 import Seo from './Seo.astro';
@@ -25,8 +25,7 @@ const PAGES = join('src', 'pages');
  * attribute — a `description` names the site in ordinary prose, which is not
  * this rule.
  */
-const seoTitles = (source: string): string[] =>
-  (source.match(/<Seo\b[^>]*>/gs) ?? []).flatMap((tag) => captures(tag, /\btitle=("[^"]*"|\{[^}]*\})/g));
+const seoTitles = (source: string): string[] => tagAttribute(source, 'Seo', 'title');
 
 let document: Document;
 
@@ -98,6 +97,6 @@ describe('this component owns the site name in the title', () => {
   });
 
   it.each(files)('%s writes no <title> of its own', (path) => {
-    expect(readFileSync(path, 'utf8'), `${path} sets a document title outside Seo.astro`).not.toMatch(/<title\b/);
+    expect(openTags(readFileSync(path, 'utf8'), ['title']), `${path} sets a document title outside Seo.astro`).toEqual([]);
   });
 });

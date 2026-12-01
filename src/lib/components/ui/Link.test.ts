@@ -18,17 +18,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { openTags } from '#lib/testing/markup.ts';
 import { renderDocument } from '#lib/testing/render.ts';
 import { astroSources } from '#lib/testing/walk.ts';
 import Link from './Link.astro';
 
 const SRC = 'src';
 const OWNER = join('lib', 'components', 'ui', 'Link.astro');
-
-/** Every `<a ...>` open tag in `source`, attributes included. */
-function anchorTags(source: string): string[] {
-  return source.match(/<a\b[^>]*>/gs) ?? [];
-}
 
 async function renderLink(props: { href: string; class?: string; ariaLabel?: string }): Promise<HTMLAnchorElement> {
   const document = await renderDocument(Link, { props, slots: { default: '<span>label</span>' } });
@@ -102,7 +98,7 @@ describe('this component owns the new-tab decision', () => {
   it.each(files)('%s hand-writes no target/rel on an anchor', (path) => {
     const source = readFileSync(path, 'utf8');
 
-    for (const tag of anchorTags(source)) {
+    for (const tag of openTags(source, ['a'])) {
       expect(tag, `${path} hand-writes target on an <a>`).not.toMatch(/\btarget\s*=/);
       expect(tag, `${path} hand-writes rel on an <a>`).not.toMatch(/\brel\s*=/);
     }
@@ -111,7 +107,7 @@ describe('this component owns the new-tab decision', () => {
   it.each(files)('%s points no raw anchor off this origin', (path) => {
     const source = readFileSync(path, 'utf8');
 
-    for (const tag of anchorTags(source)) {
+    for (const tag of openTags(source, ['a'])) {
       // The failure this catches is an off-origin <a> with no rel at all, which
       // the target/rel sweep above cannot see.
       expect(tag, `${path} links off-origin from a raw <a> — use ui/Link.astro`).not.toMatch(/href\s*=\s*["']https?:/);

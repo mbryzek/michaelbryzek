@@ -19,10 +19,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { customProperties } from '#lib/testing/regex.ts';
-import { readSource, readSourceTree } from '#lib/testing/source.ts';
+import { readSource } from '#lib/testing/source.ts';
+import { readSources } from '#lib/testing/walk.ts';
 
-/** Every `.css` and `.astro` file under `src/`, as `[path relative to src, text]`. */
-const stylesheets = (): [string, string][] => readSourceTree(import.meta.url, '.', ['.css', '.astro']);
+/** Every `.css` and `.astro` file under `src/`, as `[repo-relative path, text]`. */
+const stylesheets = (): [string, string][] => readSources('src', ['.css', '.astro']);
 
 /**
  * `css` with every `@media (prefers-reduced-motion: reduce)` block removed.

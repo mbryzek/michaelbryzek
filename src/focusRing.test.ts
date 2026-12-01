@@ -20,36 +20,22 @@
  * ring, and anything else that writes `outline: none` or reads `var(--ring)` is
  * a second copy by definition.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { openTags, stripComments } from '#lib/testing/markup.ts';
 import { ruleBlockBody } from '#lib/testing/regex.ts';
-import { readSource } from '#lib/testing/source.ts';
+import { readSources } from '#lib/testing/walk.ts';
 
 const APPLIER = '.focus-ring:focus-visible';
 const APP_CSS = 'src/app.css';
 
 /**
- * Every component in the tree, as text. `import.meta.glob` is vite's own read of
- * the source tree, so this needs no directory walk of its own and picks up a
- * component added later without anyone touching this test. The stylesheet is
- * read directly because the tailwind plugin owns `.css` and hands back nothing
- * for one globbed `?raw`.
- */
-const COMPONENTS = import.meta.glob('./**/*.astro', {
-  query: '?raw',
-  import: 'default',
-  eager: true
-}) as Record<string, string>;
-
-/**
- * Path → text, comments removed. A rule and a comment describing one read the
- * same to a regex, and the stylesheet explains this mechanism in prose right
- * above it.
+ * Path → text, comments removed, for the stylesheet and every component. A rule
+ * and a comment describing one read the same to a regex, and the stylesheet
+ * explains this mechanism in prose right above it.
  */
 const SOURCES: Record<string, string> = Object.fromEntries(
-  [
-    [APP_CSS, readSource(import.meta.url, './app.css')] as const,
-    ...Object.entries(COMPONENTS).map(([path, text]) => [path.replace('./', 'src/'), text] as const)
-  ].map(([path, text]) => [path, text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '')])
+  [[APP_CSS, readFileSync(APP_CSS, 'utf8')] as const, ...readSources('src', ['.astro'])].map(([path, text]) => [path, stripComments(text)])
 );
 
 /** The paths whose text matches `pattern`, so a failure names the file. */
@@ -122,9 +108,6 @@ describe('the focus ring is applied in one place', () => {
  */
 const RING_OWNER = 'src/lib/components/ui/Link.astro';
 
-/** Every `<a ...>` and `<button ...>` open tag in `source`, attributes included. */
-const focusableTags = (source: string): string[] => source.match(/<(?:a|button)\b[^>]*>/gs) ?? [];
-
 /** `class="... focus-ring ..."`, or the same inside a `{...}` expression. */
 const CARRIES_RING = /class=(?:"[^"]*\bfocus-ring\b|\{[^}]*\bfocus-ring\b)/;
 
@@ -147,7 +130,7 @@ describe('every element a keyboard can reach opts in', () => {
   });
 
   it.each(markup)('%s rings every anchor and button it writes by hand', (path, source) => {
-    for (const tag of focusableTags(source)) {
+    for (const tag of openTags(source, ['a', 'button'])) {
       if (NOT_TABBABLE.test(tag)) continue;
 
       expect(tag, `${path} writes a focusable element with no focus-ring — it will show the browser outline instead`).toMatch(CARRIES_RING);

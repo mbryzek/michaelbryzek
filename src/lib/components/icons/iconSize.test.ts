@@ -17,6 +17,7 @@
  * of the dependency, not the pixels.
  */
 import { describe, expect, it } from 'vitest';
+import { openTags, stripComments } from '#lib/testing/markup.ts';
 import { ruleBlockBody } from '#lib/testing/regex.ts';
 import { readSource, readSourceDir } from '#lib/testing/source.ts';
 
@@ -32,7 +33,7 @@ const themeToggle = readSource(import.meta.url, '../ThemeToggle.astro');
  * returned under its own selector and the at-rule itself is skipped.
  */
 function ruleBlocks(css: string): { selector: string; body: string }[] {
-  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
+  return [...stripComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({
     selector: (match[1] ?? '').trim().replace(/\s+/g, ' '),
     body: match[2] ?? ''
   }));
@@ -66,7 +67,7 @@ describe('icon glyph size has one source of truth', () => {
     expect(iconComponents.length).toBeGreaterThan(5);
 
     for (const [name, source] of [...iconComponents, ['ThemeToggle.astro', themeToggle] as const]) {
-      const tags = [...source.matchAll(/<svg\b[^>]*>/g)].map((match) => match[0]);
+      const tags = openTags(source, ['svg']);
       expect(tags.length, `no svg in ${name}`).toBeGreaterThan(0);
 
       for (const tag of tags) {

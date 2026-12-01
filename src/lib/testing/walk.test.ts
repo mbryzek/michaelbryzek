@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { astroSources } from './walk';
+import { astroSources, readSources, sourceFiles } from './walk';
 
 describe('astroSources', () => {
   const files = astroSources('src');
@@ -43,5 +43,28 @@ describe('astroSources', () => {
 
   it('is sorted, so a failing sweep names files in a stable order', () => {
     expect(files).toStrictEqual([...files].sort());
+  });
+});
+
+describe('sourceFiles', () => {
+  const files = sourceFiles('src', ['.css', '.astro']);
+
+  it('takes every suffix it is given, and nothing else', () => {
+    expect(files).toContain(join('src', 'app.css'));
+    expect(files).toContain(join('src', 'lib', 'components', 'ui', 'Link.astro'));
+    expect(files.every((path) => path.endsWith('.css') || path.endsWith('.astro'))).toBe(true);
+  });
+
+  it('lists the .astro files astroSources does', () => {
+    expect(files.filter((path) => path.endsWith('.astro'))).toEqual(astroSources('src'));
+  });
+});
+
+describe('readSources', () => {
+  it('pairs each listed path with its text, in the same order', () => {
+    const entries = readSources('src', ['.css']);
+
+    expect(entries.map(([path]) => path)).toEqual(sourceFiles('src', ['.css']));
+    expect(Object.fromEntries(entries)[join('src', 'app.css')]).toBe(readFileSync(join('src', 'app.css'), 'utf8'));
   });
 });
