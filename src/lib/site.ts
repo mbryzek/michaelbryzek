@@ -35,7 +35,7 @@ export function absoluteUrl(path: string): string {
 /**
  * True when `url` points off this origin. `blogUrl` and the nav are rooted
  * paths on this site; a project's website and GitHub links are absolute. Only
- * the latter open in a new tab — see `ui/Link.svelte`, the one anchor that
+ * the latter open in a new tab — see `ui/Link.astro`, the one anchor that
  * reads this.
  */
 export function isExternal(url: string): boolean {

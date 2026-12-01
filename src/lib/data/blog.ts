@@ -22,11 +22,7 @@ export type BlogSlug = (typeof blogPosts)[number]['slug'];
 
 /**
  * One entry of `blogPosts`, with its `slug` narrowed to the literal rather than
- * widened back to `string` by the `BlogPost` interface. `findPost` returns this
- * so a caller can index a `Record<BlogSlug, ...>` with the slug it found.
+ * widened back to `string` by the `BlogPost` interface, so a page given one can
+ * index a `Record<BlogSlug, ...>` with its slug.
  */
 export type BlogPostEntry = (typeof blogPosts)[number];
-
-export function findPost(slug: string): BlogPostEntry | undefined {
-  return blogPosts.find((post) => post.slug === slug);
-}

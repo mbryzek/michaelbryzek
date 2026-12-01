@@ -2,7 +2,7 @@
 
 /* ============================================================
    Self-hosted fonts (same-origin, latin subset, font-display: swap)
-   Files live in static/fonts and are served at /fonts, so the
+   Files live in public/fonts and are served at /fonts, so the
    browser fetches them over the existing connection — no
    cross-origin Google Fonts round trip.
    ============================================================ */
