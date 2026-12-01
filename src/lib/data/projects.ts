@@ -18,7 +18,7 @@ export const projects: Project[] = [
       'Simple, accurate expense and budget management.',
       'I recently have become really obsessed with making it easy to track family expenses and to make a simple budget.'
     ],
-    projectUrl: 'https://www.trueacumen.com',
+    projectUrl: 'https://trueacumen.com',
     blogUrl: urls.blogPost('motivation-behind-true-acumen')
   },
   {
@@ -44,9 +44,9 @@ export const projects: Project[] = [
     name: 'Bergen Tech Hackathon',
     description: [
       'We run an annual Hackathon at our local high school encouraging and introducing students to the passion we share for computer science.',
-      'This competition website is built in Elm and open source as an example for the students.'
+      'This competition website is built with SvelteKit and open source as an example for the students.'
     ],
-    githubUrl: 'https://github.com/mbryzek/hackathon',
+    githubUrl: 'https://github.com/bergen-youth/hackathon',
     projectUrl: 'https://bthackathon.com'
   },
   {
@@ -55,7 +55,7 @@ export const projects: Project[] = [
       "I'm currently the president of our homeowners' association in the Poconos, PA.",
       'I built this project to help manage our community with a focus on contact information, bills and key resources.'
     ],
-    projectUrl: 'https://www.hemlockpoint.net'
+    projectUrl: 'https://hemlockpoint.net'
   },
   {
     name: 'Personal Website',

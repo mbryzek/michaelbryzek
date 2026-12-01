@@ -18,11 +18,11 @@ import type { Link, Project, Talk } from '#lib/types.ts';
 
 /**
  * Hosts that were once linked here and answered a redirect rather than the page
- * (#32 verified both live: cameron.bryzek.com 302, www.bthackathon.com 301).
+ * (cameron.bryzek.com 302; the www hosts 301).
  * A redirect costs a round trip and, on a link that is itself shared onward,
  * loses the canonical URL — so keep the canonical host in the data.
  */
-const REDIRECTING_HOSTS = ['cameron.bryzek.com', 'www.bthackathon.com'];
+const REDIRECTING_HOSTS = ['cameron.bryzek.com', 'www.bthackathon.com', 'www.hemlockpoint.net', 'www.trueacumen.com'];
 
 /**
  * A YouTube watch URL identifies the video with `v` and nothing else. A seek
