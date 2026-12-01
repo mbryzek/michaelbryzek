@@ -1,11 +1,12 @@
 // @ts-check
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { SITE_URL } from './src/lib/site.ts';
 
 // A static site: every page is prerendered to plain HTML in build/, the
 // directory the Cloudflare Pages release uploads.
 export default defineConfig({
-  site: 'https://bryzek.com',
+  site: SITE_URL,
   output: 'static',
   outDir: './build',
   build: {

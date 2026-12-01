@@ -34,6 +34,7 @@ src/
 │   ├── 404.astro                     # build/404.html, served for every unknown path
 │   ├── [internal]/version.ts         # /_internal_/version, the release stamp
 │   ├── sitemap.xml.ts                # Sitemap generated from the route and post data
+│   ├── robots.txt.ts                 # robots.txt, its Sitemap line built from SITE_URL
 │   ├── projects.astro
 │   ├── talks.astro
 │   ├── links.astro
