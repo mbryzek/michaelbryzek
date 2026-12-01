@@ -19,7 +19,7 @@
  * future ring with a different number of layers.
  */
 import { describe, expect, it } from 'vitest';
-import { captures, ruleBlockBody } from '#lib/testing/regex.ts';
+import { captures, customProperties, ruleBlockBody } from '#lib/testing/regex.ts';
 import { readSource } from '#lib/testing/source.ts';
 
 const appCss = readSource(import.meta.url, './app.css');
@@ -38,18 +38,6 @@ type Rgb = { r: number; g: number; b: number };
 type Rgba = Rgb & { a: number };
 /** One painted band of the ring: `px` thick, in colour `color`. */
 type Band = { px: number; color: Rgba };
-
-/** Every `--name: value;` declaration in the first `<selector> { ... }` block. */
-function tokensIn(selector: string): Record<string, string> {
-  const body = ruleBlockBody(appCss, selector);
-  const declarations = captures(body, /(--[\w-]+\s*:[^;]*);/g);
-  return Object.fromEntries(
-    declarations.flatMap((declaration) => {
-      const [name, ...rest] = declaration.split(':');
-      return name === undefined ? [] : [[name.trim(), rest.join(':').trim()]];
-    })
-  );
-}
 
 function parseColor(text: string): Rgba {
   const hex = /^#([0-9a-f]{6})$/i.exec(text.trim());
@@ -137,6 +125,9 @@ function bandsOf(ring: string, palette: Record<string, string>): Band[] {
     return band;
   });
 }
+
+/** The custom properties the first `<selector> { ... }` block declares. */
+const tokensIn = (selector: string) => customProperties(ruleBlockBody(appCss, selector));
 
 const SHARED = tokensIn(':root');
 

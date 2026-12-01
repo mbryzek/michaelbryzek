@@ -15,7 +15,7 @@
  * both halves and, above all, that they agree.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { captures, ruleBlockBody, styleBlock } from '#lib/testing/regex.ts';
+import { customProperties, ruleBlockBody, styleBlock } from '#lib/testing/regex.ts';
 import { readSource } from '#lib/testing/source.ts';
 
 const appCss = readSource(import.meta.url, '../../app.css');
@@ -24,7 +24,7 @@ const base = readSource(import.meta.url, '../../layouts/Base.astro');
 
 /** The custom-property names declared inside the first `<selector> { ... }` block. */
 function tokenNamesIn(selector: string): string[] {
-  const names = captures(ruleBlockBody(appCss, selector), /^\s*(--[\w-]+):/gm);
+  const names = Object.keys(customProperties(ruleBlockBody(appCss, selector)));
   expect(names.length, `no tokens in ${selector}`).toBeGreaterThan(10);
   return names;
 }

@@ -49,6 +49,24 @@ export function ruleBlockBody(css: string, selector: string): string {
 }
 
 /**
+ * Every custom property `css` declares, name to value, comments stripped first.
+ *
+ * One reading for every suite asking "which tokens does this stylesheet
+ * declare": a declaration counts wherever it sits, at the start of a line or
+ * after another on the same one, and a `--name:` inside a comment does not. A
+ * name declared twice keeps the later value, the one the cascade keeps. Pass a
+ * `ruleBlockBody` for one block's tokens, or a whole stylesheet for all of them.
+ */
+export function customProperties(css: string): Record<string, string> {
+  const uncommented = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return Object.fromEntries(
+    [...uncommented.matchAll(/(?<=^|[;{\s])(--[\w-]+)\s*:([^;}]*)/g)].flatMap((match) =>
+      match[1] === undefined || match[2] === undefined ? [] : [[match[1], match[2].trim()]]
+    )
+  );
+}
+
+/**
  * The contents of an `.astro` file's `<style>` block.
  *
  * Astro scopes those rules at compile time and a rendered component carries

@@ -18,6 +18,7 @@
  * writing its own `0.3s` is the same defect one file over.
  */
 import { describe, expect, it } from 'vitest';
+import { customProperties } from '#lib/testing/regex.ts';
 import { readSource, readSourceTree } from '#lib/testing/source.ts';
 
 /** Every `.css` and `.astro` file under `src/`, as `[path relative to src, text]`. */
@@ -92,7 +93,7 @@ describe('motion has one source of truth', () => {
     // A `var(--duraton)` resolves to nothing and the transition falls back to 0s,
     // which is a typo that renders as "the animation is gone" and type checks.
     const appCss = readSource(import.meta.url, './app.css');
-    const defined = new Set([...appCss.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]!));
+    const defined = new Set(Object.keys(customProperties(appCss)));
 
     const referenced = new Set(
       transitionDeclarations().flatMap((declaration) => [...declaration.text.matchAll(/var\(\s*(--[\w-]+)/g).map((match) => match[1]!)])

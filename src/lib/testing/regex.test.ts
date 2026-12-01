@@ -1,5 +1,5 @@
 /**
- * These two helpers are how four suites read the cascade, and the failure mode
+ * These helpers are how the suites read the cascade, and the failure mode
  * that matters is a PASSING test: a selector that quietly matches some OTHER
  * block asserts against the wrong declarations, and nothing downstream can tell.
  *
@@ -11,7 +11,7 @@
  * both are measured against selectors this repo actually writes.
  */
 import { describe, expect, it } from 'vitest';
-import { ruleBlockBody, styleBlock } from './regex';
+import { customProperties, ruleBlockBody, styleBlock } from './regex';
 
 describe('ruleBlockBody', () => {
   it('returns the body of the named block', () => {
@@ -66,5 +66,35 @@ describe('styleBlock', () => {
 
   it('throws when the component has no scoped styles', () => {
     expect(() => styleBlock('<button>x</button>\n')).toThrow('no <style> block');
+  });
+});
+
+describe('customProperties', () => {
+  it('maps each declared name to its trimmed value', () => {
+    expect(customProperties(':root {\n  --bg: #0b0d10;\n  --ring:  0 0 0 2px var(--bg) ;\n}')).toEqual({
+      '--bg': '#0b0d10',
+      '--ring': '0 0 0 2px var(--bg)'
+    });
+  });
+
+  it('reads a second declaration on the same line', () => {
+    // The name-only regex this replaced anchored on a line start and saw only the first.
+    expect(Object.keys(customProperties(':root { --a: 1; --b: 2; }'))).toEqual(['--a', '--b']);
+  });
+
+  it('reads a last declaration with no semicolon before the closing brace', () => {
+    expect(customProperties('.x { --a: 1; --b: 2 }')).toEqual({ '--a': '1', '--b': '2' });
+  });
+
+  it('ignores a declaration inside a comment', () => {
+    expect(customProperties(':root {\n  /* --old: red; */\n  --new: blue;\n}')).toEqual({ '--new': 'blue' });
+  });
+
+  it('does not read a var() reference as a declaration', () => {
+    expect(Object.keys(customProperties('.x { --a: var(--b, 1px); color: var(--c); }'))).toEqual(['--a']);
+  });
+
+  it('keeps the later value of a name declared twice, as the cascade does', () => {
+    expect(customProperties(':root { --a: 1; }\n[data-theme] { --a: 2; }')).toEqual({ '--a': '2' });
   });
 });
