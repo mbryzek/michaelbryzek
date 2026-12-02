@@ -3,7 +3,6 @@ import BlogPost from '#lib/components/blog/BlogPost.astro';
 import BlogP from '#lib/components/blog/BlogP.astro';
 import BlogH2 from '#lib/components/blog/BlogH2.astro';
 import BlogListWithTitles from '#lib/components/blog/BlogListWithTitles.astro';
-import Link from '#lib/components/ui/Link.astro';
 
 interface Props {
   title: string;
@@ -113,9 +112,5 @@ const { title, date } = Astro.props;
   <BlogP>
     And that brings us to today. I'm excited to share True Acumen as an alpha release with close friends and family. My goal is to learn how
     others find value in it and refine the product based on real-world feedback.
-  </BlogP>
-  <BlogP>
-    If you're interested in trying out True Acumen, I'd love for you to{' '}
-    <Link href="https://www.trueacumen.com/waitlist">join our waitlist</Link>.
   </BlogP>
 </BlogPost>
